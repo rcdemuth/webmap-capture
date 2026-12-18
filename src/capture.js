@@ -63,9 +63,10 @@ async function positionInPage(args) {
     v = find(document).view;
   }
   await v.when();
+  const missing = (layers || []).filter(rule => !v.map.allLayers.find(x => x.title === rule.title)).map(rule => rule.title);
+  if (missing.length) throw new Error('Layer not found in the viewer (renamed?): ' + missing.join(', '));
   (layers || []).forEach(rule => {
     const l = v.map.allLayers.find(x => x.title === rule.title);
-    if (!l) return;
     l.visible = rule.visible;
     if (rule.children && l.layers) l.layers.forEach(c => { c.visible = rule.children[c.title] !== undefined ? rule.children[c.title] : !!rule.children['*']; });
   });

@@ -9,6 +9,8 @@ module.exports = {
     mapWidget: 'widget_6',
     layers: [
       { title: 'Corps Projects', visible: false },
+      { title: 'National Channel Framework', visible: false },
+      { title: 'National Levee Database', visible: false },
       { title: 'Civil Works Land Data Migration', visible: true,
         children: { 'Land Parcel Area': true, 'Land Parcel Line': true, '*': false } }
     ]
