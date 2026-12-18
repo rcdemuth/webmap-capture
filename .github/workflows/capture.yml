@@ -1,0 +1,51 @@
+name: capture
+run-name: ${{ inputs.request }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      request:
+        description: Request ID (random; used to find this run)
+        required: true
+      job:
+        description: Encrypted job
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Cache browser
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install browser
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+      - name: Install browser system libraries
+        run: npx playwright install-deps chromium
+      - name: Capture
+        run: npm run capture
+        env:
+          JOB: ${{ inputs.job }}
+          WEBMAP_KEY: ${{ secrets.WEBMAP_KEY }}
+      - name: Store encrypted result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result
+          path: out/*.enc
+          retention-days: 1
+          if-no-files-found: error

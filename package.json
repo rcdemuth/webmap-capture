@@ -1,0 +1,14 @@
+{
+  "name": "webmap-capture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Captures map viewers at a requested center and minimum extent into a PDF.",
+  "scripts": {
+    "capture": "node src/capture.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "pdf-lib": "1.17.1",
+    "playwright": "1.62.1"
+  }
+}
